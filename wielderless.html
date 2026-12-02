@@ -54,7 +54,7 @@
                 A 1-4 player co-op action roguelite where players are cursed weapons hunting for temporary bodies to possess.
             </p>
             <p class="wl-hero-body">
-                Risk of Rain meets V Rising, but the player is the weapon. Each run is about crawling through danger in weapon form, reading NPC hosts for compatibility, luring the right body close enough to possess, and surviving when that body eventually breaks.
+                Risk of Rain meets V Rising, but the player is the weapon. Scout and lure compatible NPCs, then fight in their bodies. You can detach at will and use a physics-driven force pull to return to an eligible former host.
             </p>
             <p class="wl-meta-line">
                 Gameplay engineer and designer on a 2-person Unreal Engine 5.6 C++ prototype with Steam multiplayer.
@@ -95,6 +95,7 @@
                 <li><strong>Developed a Steam multiplayer session subsystem</strong> supporting lobby creation/discovery, lobby-code joining, session lifecycle handling, network-failure cleanup, and ready-gated level travel.</li>
                 <li><strong>Built scan, lure, charm, possess, and consume interactions</strong> so choosing a host became a readable gameplay decision instead of grabbing the nearest body.</li>
                 <li><strong>Developed host combat feedback</strong> including light attacks, combat roll, reticle-directed melee, swing VFX, hit feedback, and combat audio hooks.</li>
+                <li><strong>Built a form-aware ability HUD</strong> that updates ability availability, cooldown feedback, and host information, with tooltips triggered by the reticle.</li>
             </ul>
         </div>
     </section>
@@ -140,13 +141,14 @@
 
         <article class="wl-deep-dive wl-reverse wl-system-possession">
             <div class="wl-media">
-                <img src="gifs/wielderless-host.gif" alt="Possession and host control" />
+                <img src="gifs/ForcePull.gif" alt="The weapon detaches, pulls back to its former host, and is caught." />
+                <p class="wl-caption">Weapon detachment, force pull, and return to host control.</p>
             </div>
             <div class="wl-system-text">
                 <p class="wl-system-number">04</p>
-                <h4>Possession &amp; Host Control</h4>
-                <p class="wl-problem">Possession is the moment where the fantasy has to land: the weapon becomes the wielder. I implemented the transition from weapon form into host control, including the weapon flying into the host's hand.</p>
-                <p>The hard part is that this is not just a visual swap. Movement, camera intent, combat availability, player feedback, and replicated state all change when control moves into a host.</p>
+                <h4>Possession, Detachment &amp; Weapon Recall</h4>
+                <p class="wl-problem">Pressing C in host form launches the weapon and returns control to weapon form. Holding E pulls the weapon back toward an eligible former host. I used physics forces to move the weapon and torque to align it during the return.</p>
+                <p>The system tracks the last detached host and checks that the target is eligible. As the weapon approaches, the host plays an anticipation animation. A distance check initiates the handoff, and the system validates the target again before restoring host control and playing catch feedback.</p>
             </div>
         </article>
 
@@ -162,12 +164,23 @@
             </div>
         </article>
 
-        <article class="wl-deep-dive wl-text-only wl-system-combat">
+        <article class="wl-deep-dive wl-reverse wl-system-combat">
+            <div class="wl-media">
+                <img src="gifs/NewUI.gif" alt="The ability HUD changes with player form and shows tooltips when the reticle hovers over ability slots." />
+                <p class="wl-caption">Form transition, animated ability-slot backgrounds, and reticle-triggered tooltips.</p>
+                <figure class="wl-material-preview">
+                    <a href="images/Mat.png" target="_blank" rel="noopener" aria-label="Open the full-resolution M_UI_SmokeBlur graph in a new tab">
+                        <img src="images/Mat.png" width="2494" height="881" loading="lazy" alt="The M_UI_SmokeBlur material graph with labeled groups for the animated HUD background." />
+                    </a>
+                    <figcaption class="wl-caption"><code>M_UI_SmokeBlur</code>, the Unreal material behind the animated HUD background.</figcaption>
+                </figure>
+            </div>
             <div class="wl-system-text">
                 <p class="wl-system-number">06</p>
-                <h4>Combat Feedback</h4>
-                <p class="wl-problem">Host combat needs to feel like the reward for surviving weapon form. I added host light attack, combat roll, swing arc VFX, blood/hit feedback, combat sounds, reticle-directed melee, and temporary reticle-facing behavior after attacks.</p>
-                <p>The goal was readability: after a form change, players need clear attack direction, timing, and impact feedback immediately.</p>
+                <h4>Combat &amp; Ability Feedback</h4>
+                <p class="wl-problem">Both forms needed to feel viable for combat and not gimmicky. I added host light attack, combat roll, swing arc VFX, blood/hit feedback, combat sounds, reticle-directed melee, and temporary reticle-facing behavior after attacks.</p>
+                <p>The HUD switches between weapon and host forms to show relevant abilities and host information. Dynamic materials visualize cooldowns, and custom reticle hit testing opens tooltips over ability slots.</p>
+                <p>I designed the ability slots and layered background in Figma, then recreated the animation in Unreal with a custom UI material. Two independently panning smoke textures, UV tiling, and an edge mask shape the effect. I made density, contrast, color, and opacity adjustable so I could tune the motion's look while keeping the icons readable.</p>
             </div>
         </article>
     </section>
@@ -186,7 +199,7 @@
             </blockquote>
             <blockquote>
                 I underestimated how much feedback communicates gameplay state.
-                <span>Glow buildup, Niagara bursts, world-space compatibility UI, attack arcs, reticle behavior, and audio cues are not polish after the fact. They are how players understand the system.</span>
+                <span>Catch animation and impact cues make the return to host form clear. Switching the ability HUD at the handoff tells players what they can do as soon as control changes.</span>
             </blockquote>
             <blockquote>
                 Fast prototypes still need clear state boundaries.

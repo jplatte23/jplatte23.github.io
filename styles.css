@@ -2043,6 +2043,27 @@ body {
     box-shadow: 0 22px 70px rgba(34, 211, 238, 0.08);
 }
 
+.wl-material-preview {
+    max-width: 320px;
+    margin: 18px 0 0;
+}
+
+.wl-material-preview a {
+    display: block;
+    border-radius: 8px;
+}
+
+.wl-media .wl-material-preview img {
+    height: auto;
+    aspect-ratio: auto;
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+.wl-material-preview .wl-caption {
+    margin-top: 6px;
+}
+
 .wl-system-text h4 {
     margin-top: 7px;
     color: white;
